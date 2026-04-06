@@ -1,0 +1,47 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: workout_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: workout_db
+      MYSQL_USER: workout_user
+      MYSQL_PASSWORD: workout_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./backend
+    container_name: workout_backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      MYSQL_DATABASE: workout_db
+      MYSQL_USER: workout_user
+      MYSQL_PASSWORD: workout_password
+      JWT_SECRET_KEY: change-this-jwt-secret
+      SECRET_KEY: change-this-secret
+    depends_on:
+      - db
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: workout_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  mysql_data:
